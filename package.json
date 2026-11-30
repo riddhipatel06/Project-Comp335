@@ -1,27 +1,16 @@
 {
   "name": "project-comp335",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "start": "node app.js",
-    "dev": "node app.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/riddhipatel06/Project-Comp335.git"
+  "engines": {
+    "node": ">=20.6"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/riddhipatel06/Project-Comp335/issues"
-  },
-  "homepage": "https://github.com/riddhipatel06/Project-Comp335#readme",
   "dependencies": {
-    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "pg": "^8.23.1"
   }
