@@ -2,6 +2,17 @@ export default class Player {
   WALK_ANIMATION_TIMER = 200;
   walkAnimationTimer = this.WALK_ANIMATION_TIMER;
   dinoRunImages = [];
+  
+
+  CROUCH_ANIMATION_TIMER = 150;
+  crouchAnimationTimer = this.CROUCH_ANIMATION_TIMER;
+  dinoCrouchImages = [];
+  crouchPressed = false;
+  isCrouching = false;
+  crouchFrame = 0;
+
+  standingHeight = 0;
+  crouchHeight = 0;
 
   jumpPressed = false;
   jumpInProgress = false;
@@ -14,6 +25,10 @@ export default class Player {
     this.canvas = ctx.canvas;
     this.width = width;
     this.height = height;
+    this.standingHeight = height;
+    this.standingWidth = width;
+    this.crouchHeight = height * 0.65;
+    this.crouchWidth = width * 1.35;
     this.minJumpHeight = minJumpHeight;
     this.maxJumpHeight = maxJumpHeight;
     this.scaleRatio = scaleRatio;
@@ -32,8 +47,17 @@ export default class Player {
     const dinoRunImage2 = new Image();
     dinoRunImage2.src = "images/dino_run2.png";
 
+    const dinoCrouchImage1 = new Image();
+    dinoCrouchImage1.src = "images/dino_crouch1.png";
+
+    const dinoCrouchImage2 = new Image();
+    dinoCrouchImage2.src = "images/dino_crouch2.png";
+
     this.dinoRunImages.push(dinoRunImage1);
     this.dinoRunImages.push(dinoRunImage2);
+
+    this.dinoCrouchImages.push(dinoCrouchImage1);
+    this.dinoCrouchImages.push(dinoCrouchImage2);
 
     //keyboard
     window.removeEventListener("keydown", this.keydown);
@@ -59,20 +83,59 @@ export default class Player {
   };
 
   keydown = (event) => {
-    if (event.code === "Space") {
-      this.jumpPressed = true;
-    }
-  };
+    if (event.code === "Space" || event.code === "ArrowUp") {
+      event.preventDefault();
 
-  keyup = (event) => {
-    if (event.code === "Space") {
+      if(!this.crouchPressed) {
+        this.jumpPressed = true;
+      }
+    }
+
+    if(event.code == "ArrowDown") {
+      event.preventDefault();
+      this.crouchPressed = true;
       this.jumpPressed = false;
     }
   };
 
+
+  keyup = (event) => {
+    if (event.code === "Space" || event.code === "ArrowUp") {
+      this.jumpPressed = false;
+    }
+
+    if (event.code === "ArrowDown") {
+      this.crouchPressed = false;
+    }
+  };
+
   update(gameSpeed, frameTimeDelta) {
+    this.isCrouching = this.crouchPressed && !this.jumpInProgress;
+
+    if (this.isCrouching) {
+      this.height = this.crouchHeight;
+
+      this.y = this.yStandingPosition + this.standingHeight - this.crouchHeight;
+      this.crouchAnimationTimer -= frameTimeDelta * gameSpeed;
+
+      if (this.crouchAnimationTimer <= 0) {
+        this.crouchFrame = (this.crouchFrame + 1) % 2;
+        this.crouchAnimationTimer = this.CROUCH_ANIMATION_TIMER;
+      }
+      
+      return;
+    }
+    this.width = this.standingWidth;
+    this.height = this.standingHeight;
+    
+
+    if(!this.jumpInProgress) {
+      this.y = this.yStandingPosition;
+    }
+    
     this.run(gameSpeed, frameTimeDelta);
 
+    
     if (this.jumpInProgress) {
       this.image = this.standingStillImage;
     }
@@ -120,6 +183,18 @@ export default class Player {
   }
 
   draw() {
-    this.ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+  if (this.isCrouching) {
+    const crouchImage = this.dinoCrouchImages[this.crouchFrame];
+
+    if (crouchImage.complete && crouchImage.naturalWidth > 0) {
+      this.ctx.drawImage(crouchImage, this.x, this.y, this.width, this.height
+      );
+    }
+
+    return;
   }
+
+  this.ctx.drawImage(this.image, this.x, this.y, this.width, this.height
+  );
+}
 }
